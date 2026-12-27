@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yashu Gupta — Loan Facilitation Desk</title>
+  <style>
+    :root {
+      --bg: #0b1120; --card: #131c31; --card-2: #0f172a; --text: #f8fafc; --muted: #94a3b8;
+      --line: rgba(148, 163, 184, 0.18); --accent: #22c55e; --accent-dark: #052e16; --upi: #6366f1;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%); color: var(--text); padding: 16px; min-height: 100vh; }
+    .app { max-width: 500px; margin: 0 auto; display: grid; gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+    h1 { margin: 0; font-size: 1.25rem; }
+    .sub { margin: 4px 0 12px; font-size: 0.84rem; color: var(--muted); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin: 10px 0 4px; }
+    input, select { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #334155; background: var(--card-2); color: var(--text); font-size: 0.94rem; }
+    .emi-box { margin: 14px 0; padding: 12px; border-radius: 12px; background: rgba(34,197,94,.12); border: 1px solid rgba(34,197,94,.35); text-align: center; }
+    .emi-val { font-size: 1.35rem; font-weight: 800; color: #4ade80; }
+    .qr-box { margin: 14px 0; padding: 16px; border-radius: 14px; background: #fff; color: #0f172a; text-align: center; }
+    .qr-box img { width: 190px; height: 190px; object-fit: contain; margin: 10px auto; display: block; }
+    .btn { width: 100%; padding: 12px 14px; border-radius: 11px; border: none; font-weight: 700; font-size: 0.95rem; cursor: pointer; display: block; text-align: center; text-decoration: none; }
+    .btn-upi { background: var(--upi); color: #fff; margin-top: 10px; }
+    .btn-primary { background: var(--accent); color: var(--accent-dark); margin-top: 14px; }
+    .chip-btn { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: #1e293b; color: var(--text); font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    .lead-list { display: grid; gap: 10px; margin-top: 12px; }
+    .lead { background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; font-size: 0.85rem; display: grid; gap: 4px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="card" id="applyView">
+      <h1>Loan Facilitation Desk</h1>
+      <p class="sub">Managed by Yashu Gupta • Platform Referral</p>
+
+      <form id="leadForm">
+        <label for="name">Full Name</label>
+        <input id="name" required placeholder="Apna naam" />
+
+        <div class="grid-2">
+          <div><label for="phone">Mobile Number</label><input id="phone" type="tel" pattern="[0-9]{10}" required placeholder="10-digit" /></div>
+          <div>
+            <label for="type">Loan Type</label>
+            <select id="type">
+              <option value="Auto / Vehicle Loan">Auto / Vehicle Loan</option>
+              <option value="Business Loan">Business Loan</option>
+              <option value="Personal Loan">Personal Loan</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div><label for="amount">Loan Amount (₹)</label><input id="amount" type="number" min="10000" value="100000" required /></div>
+          <div><label for="months">Tenure (Months)</label><input id="months" type="number" min="6" max="84" value="24" required /></div>
+        </div>
+
+        <label for="cibil">CIBIL Score (300–900)</label>
+        <input id="cibil" type="number" min="300" max="900" value="730" required />
+
+        <div class="emi-box">
+          <div style="font-size:.78rem;color:#cbd5e1;" id="emiLabel">Estimated EMI (~12.0% p.a.)</div>
+          <div class="emi-val" id="emiDisplay">₹4,707</div>
+        </div>
+
+        <label for="fee">Platform Fee (₹)</label>
+        <input id="fee" type="number" min="1" value="199" required />
+
+        <div class="qr-box">
+          <strong>Yashu Gupta</strong>
+          <img id="qrImg" alt="UPI QR Code" />
+          <div style="font-size:.82rem;font-weight:700;color:#334155;">yashubakedyal@okhdfcbank</div>
+          <a id="upiLink" class="btn btn-upi" href="#">Pay ₹199 via UPI App</a>
+        </div>
+
+        <label for="utr">Payment UTR / Reference No. (12 digits)</label>
+        <input id="utr" required placeholder="e.g. 636112345678" />
+
+        <button class="btn btn-primary" type="submit">Submit Application</button>
+      </form>
+      <div id="receipt" style="margin-top:12px;color:#4ade80;font-size:.88rem;line-height:1.45;"></div>
+    </section>
+
+    <section class="card hidden" id="adminView">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <strong>Admin Panel</strong>
+        <div style="display:flex;gap:6px;">
+          <button class="chip-btn" id="exportBtn" type="button">CSV</button>
+          <button class="chip-btn" id="logoutBtn" type="button">Exit</button>
+        </div>
+      </div>
+      <div class="lead-list" id="leadList"></div>
+    </section>
+  </div>
+
+  <script>
+    const ADMIN_PIN = "1234"; // Apna secret PIN yahan set karein
+    const UPI_ID = "yashubakedyal@okhdfcbank";
+    const PAYEE_NAME = "Yashu Gupta";
+    const SHEET_URL = ""; // Optional: Google Apps Script URL
+    const KEY = "yg_leads_private_v1";
+
+    let leads = JSON.parse(localStorage.getItem(KEY) || "[]");
+
+    const amountEl = document.getElementById("amount");
+    const monthsEl = document.getElementById("months");
+    const cibilEl = document.getElementById("cibil");
+    const feeEl = document.getElementById("fee");
+    const emiDisplay = document.getElementById("emiDisplay");
+    const emiLabel = document.getElementById("emiLabel");
+
+    function updateEmi() {
+      const p = Number(amountEl.value) || 0;
+      const n = Number(monthsEl.value) || 1;
+      const s = Number(cibilEl.value) || 700;
+      const rate = s >= 750 ? 10.5 : s >= 700 ? 12.0 : s >= 650 ? 14.5 : 16.5;
+      const r = rate / 12 / 100;
+      const emi = p > 0 ? (p * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1) : 0;
+      emiLabel.textContent = `Estimated EMI (~${rate.toFixed(1)}% p.a.)`;
+      emiDisplay.textContent = "₹" + Math.round(emi).toLocaleString("en-IN");
+    }
+
+    function updateQr() {
+      const amt = Math.max(1, Number(feeEl.value) || 199);
+      const uri = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${amt}&cu=INR&tn=Loan%20Platform%20Fee`;
+      document.getElementById("upiLink").href = uri;
+      document.getElementById("upiLink").textContent = `Pay ₹${amt} via UPI App`;
+      document.getElementById("qrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(uri)}`;
+    }
+
+    function renderAdmin() {
+      const box = document.getElementById("leadList");
+      if (!leads.length) {
+        box.innerHTML = `<div style="color:#94a3b8;text-align:center;padding:12px;">Abhi koi local lead nahi hai.</div>`;
+        return;
+      }
+      box.innerHTML = leads.map(l => `
+        <div class="lead">
+          <strong>${l.refId} • ${l.name} (${l.phone})</strong>
+          <span style="color:#94a3b8;">${l.type} • ₹${l.amount.toLocaleString("en-IN")} (${l.months}m) • CIBIL: ${l.cibil} • Fee: ₹${l.fee} • UTR: ${l.utr}</span>
+        </div>
+      `).join("");
+    }
+
+    function checkAdminRoute() {
+      if (location.hash === "#admin") {
+        const pin = prompt("Admin PIN enter karein:");
+        if (pin === ADMIN_PIN) {
+          document.getElementById("applyView").classList.add("hidden");
+          document.getElementById("adminView").classList.remove("hidden");
+          renderAdmin();
+        } else {
+          alert("Access denied!");
+          location.hash = "";
+        }
+      } else {
+        document.getElementById("adminView").classList.add("hidden");
+        document.getElementById("applyView").classList.remove("hidden");
+      }
+    }
+
+    window.addEventListener("hashchange", checkAdminRoute);
+    document.getElementById("logoutBtn").addEventListener("click", () => { location.hash = ""; });
+
+    document.getElementById("leadForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const entry = {
+        refId: "YG-" + Date.now().toString().slice(-6),
+        name: document.getElementById("name").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        type: document.getElementById("type").value,
+        amount: Number(amountEl.value),
+        months: Number(monthsEl.value),
+        cibil: Number(cibilEl.value),
+        emi: emiDisplay.textContent,
+        fee: Number(feeEl.value),
+        utr: document.getElementById("utr").value.trim()
+      };
+      leads.unshift(entry);
+      localStorage.setItem(KEY, JSON.stringify(leads));
+
+      if (SHEET_URL) {
+        try {
+          await fetch(SHEET_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(entry) });
+        } catch (_) {}
+      }
+
+      document.getElementById("receipt").innerHTML = `<strong>Submitted!</strong> Ref: <strong>${entry.refId}</strong> • UTR: <strong>${entry.utr}</strong>`;
+      e.target.reset();
+      updateEmi();
+      updateQr();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const csv = ["RefID,Name,Phone,Type,Amount,Months,CIBIL,EMI,Fee,UTR", ...leads.map(l => `${l.refId},${l.name},${l.phone},${l.type},${l.amount},${l.months},${l.cibil},"${l.emi}",${l.fee},${l.utr}`)].join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = "leads.csv";
+      a.click();
+    });
+
+    amountEl.addEventListener("input", updateEmi);
+    monthsEl.addEventListener("input", updateEmi);
+    cibilEl.addEventListener("input", updateEmi);
+    feeEl.addEventListener("input", updateQr);
+    updateEmi();
+    updateQr();
+    checkAdminRoute();
+  </script>
+</body>
+</html>
